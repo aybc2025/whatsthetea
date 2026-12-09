@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/* Declared visual system (from the approved spec). Use only these tokens. */
+@theme {
+  --color-*: initial;
+  --color-mist: oklch(97.5% 0.008 150);
+  --color-paper: oklch(99.5% 0.003 150);
+  --color-ink: oklch(24% 0.03 160);
+  --color-ink-2: oklch(45% 0.025 160);
+  --color-ink-3: oklch(32% 0.03 160);
+  --color-line: oklch(89% 0.015 150);
+  --color-matcha: oklch(50% 0.11 148);
+  --color-matcha-deep: oklch(44% 0.11 148);
+  --color-matcha-soft: oklch(93% 0.04 148);
+  --color-oolong: oklch(72% 0.12 70);
+  --color-danger: oklch(52% 0.17 28);
+  --color-danger-soft: oklch(95% 0.03 28);
+  --color-scrim: oklch(20% 0.02 160 / 0.4);
+  --color-white: #fff;
+  --color-transparent: transparent;
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --text-meta: 13px;
+  --text-meta--line-height: 1.4;
+  --text-body: 15px;
+  --text-body--line-height: 1.5;
+  --text-input: 16px;
+  --text-input--line-height: 1.4;
+  --text-title: 18px;
+  --text-title--line-height: 1.3;
+  --text-heading: 22px;
+  --text-heading--line-height: 1.2;
+  --text-display: 34px;
+  --text-display--line-height: 1.05;
+
+  --radius-input: 10px;
+  --radius-card: 14px;
+  --radius-sheet: 24px;
+
+  --shadow-float: 0 10px 24px -8px oklch(40% 0.1 148 / 0.6);
+  --shadow-sheet: 0 -8px 30px -12px oklch(20% 0.03 160 / 0.35);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body {
+    @apply bg-mist text-ink font-sans text-body antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible { outline: 2px solid var(--color-matcha); outline-offset: 2px; }
+  input, textarea, select { font: inherit; }
+}
+
+/* Hide Chrome's dropdown arrow on inputs with suggestions. */
+input[list]::-webkit-calendar-picker-indicator { display: none !important; }
+
+/* Bottom sheet + dialog motion (Radix sets data-state). */
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sheet-out { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+
+.sheet[data-state="open"] { animation: sheet-in 320ms var(--ease-drawer); }
+.sheet[data-state="closed"] { animation: sheet-out 200ms var(--ease-out); }
+.scrim[data-state="open"] { animation: fade-in 240ms var(--ease-out); }
+.scrim[data-state="closed"] { animation: fade-out 180ms var(--ease-out); }
+.dialog[data-state="open"] { animation: pop-in 200ms var(--ease-out); }
+.dialog[data-state="closed"] { animation: fade-out 150ms var(--ease-out); }
+.fade-enter { animation: fade-in 180ms var(--ease-out); }
+
+.press { transition: transform 120ms var(--ease-out), background-color 150ms ease; }
+.press:active { transform: scale(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[data-state="open"], .dialog[data-state="open"] { animation: fade-in 160ms ease-out; }
+  .sheet[data-state="closed"], .dialog[data-state="closed"] { animation: fade-out 120ms ease-out; }
+  .press:active { transform: none; }
+}

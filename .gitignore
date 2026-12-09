@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.netlify/
+*.pem
+*.key
+*.p12
+serviceAccount*.json
+*service-account*.json
+*credentials*.json
+firebase-debug.log
+firestore-debug.log
+.claude/
+CLAUDE.md

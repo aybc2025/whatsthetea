@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    // A member is a signed-in account whose profile the site manager created
+    // (profiles are written only by the admin function). This also shuts out any
+    // account made through the public sign-up API if sign-up is left enabled.
+    function isMember() {
+      return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid));
+    }
+    function isStr(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    // users/{uid}: { username, displayName, createdAt }
+    match /users/{uid} {
+      allow read: if isMember();
+      // Created and deleted only by the admin function (Admin SDK bypasses rules).
+      allow create, delete: if false;
+      // A member may change only their own display name.
+      allow update: if isMember() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName'])
+        && isStr(request.resource.data.displayName, 1, 30);
+    }
+
+    // entries/{id}: { ownerId, tea, kind, drankAt, note, createdAt, updatedAt }
+    match /entries/{id} {
+      function validEntry(d) {
+        return d.keys().hasOnly(['ownerId', 'tea', 'kind', 'drankAt', 'note', 'createdAt', 'updatedAt'])
+          && d.keys().hasAll(['ownerId', 'tea', 'kind', 'drankAt', 'note', 'createdAt', 'updatedAt'])
+          && isStr(d.tea, 1, 80)
+          && d.kind in ['black', 'green', 'oolong', 'white', 'herbal', 'other']
+          && d.drankAt is timestamp
+          && d.drankAt <= request.time + duration.value(1, 'h')
+          && isStr(d.note, 0, 280)
+          && d.updatedAt == request.time;
+      }
+
+      allow read: if isMember();
+
+      allow create: if isMember()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && validEntry(request.resource.data);
+
+      allow update: if isMember()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validEntry(request.resource.data);
+
+      allow delete: if isMember() && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}
